@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bolo</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@1,600&family=DM+Sans:wght@300;400;500&family=Caveat:wght@500&display=swap" rel="stylesheet">
+<style>
+  @property --glow { syntax: '<number>'; inherits: true; initial-value: 0; }
+  :root {
+    --night: #17101f;
+    --frosting: #f6c1cc;
+    --sponge: #f0c98f;
+    --berry: #b33a5a;
+    --cocoa: #5b2e1e;
+    --flame: #ffb347;
+    --ink: #f5ecf7;
+    --muted: #c9b7d3;
+  }
+  * { box-sizing: border-box; }
+  body {
+    --glow: 0;
+    font-family: 'DM Sans', sans-serif;
+    text-align: center;
+    margin: 0;
+    min-height: 100vh;
+    padding: 48px 16px 32px;
+    color: var(--ink);
+    background:
+      radial-gradient(ellipse 60% 45% at 50% 62%, rgba(255,176,70,calc(.06 + var(--glow) * .30)), transparent 70%),
+      var(--night);
+    transition: --glow .8s ease;
+  }
+  header { margin-bottom: 24px; }
+  header h1 {
+    font-family: 'Fraunces', Georgia, serif;
+    font-style: italic;
+    font-weight: 600;
+    font-size: clamp(2.4rem, 8vw, 4rem);
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    margin: 0;
+  }
+  header h2 {
+    font-weight: 300;
+    font-size: 1.1rem;
+    line-height: 1.5;
+    color: var(--muted);
+    max-width: 36ch;
+    margin: 12px auto 0;
+  }
+  #age-input-container {
+    display: flex; align-items: center; justify-content: center;
+    gap: 12px; margin-bottom: 14px;
+  }
+  #age-input-container label { color: var(--muted); font-size: .95rem; }
+  #age-input {
+    font-family: 'Fraunces', Georgia, serif;
+    font-size: 1.6rem;
+    width: 90px; padding: 4px 8px;
+    text-align: center;
+    color: var(--ink);
+    background: rgba(255,255,255,.06);
+    border: 1px solid rgba(255,255,255,.2);
+    border-radius: 12px;
+  }
+  #age-input::placeholder { font-family: 'DM Sans', sans-serif; font-size: .8rem; color: #8f7fa0; }
+
+  /* Área clicável + prato */
+  #clickable-area {
+    position: relative;
+    display: block;
+    width: min(440px, 94vw);
+    height: 320px;
+    margin: 10px auto 0;
+    cursor: pointer;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  #clickable-area::after {
+    content: '';
+    position: absolute; left: 0; right: 0; bottom: 0; height: 34px;
+    border-radius: 50%;
+    background: radial-gradient(ellipse at 50% 30%, #f4eef7, #b9a9c4);
+    box-shadow: 0 18px 30px rgba(0,0,0,.5);
+  }
+
+  /* Bolo */
+  #cake-container {
+    position: absolute;
+    bottom: 22px; left: 12%;
+    width: 76%; height: 160px;
+    z-index: 1;
+  }
+  #cake {
+    position: relative;
+    width: 100%; height: 100%;
+    overflow: hidden;
+    border-radius: 16px 16px 8px 8px;
+    background-repeat: no-repeat;
+    background-image:
+      radial-gradient(circle at 18% 14px, #6ec6c0 0 2px, transparent 3px),
+      radial-gradient(circle at 42% 10px, #ffd75e 0 2px, transparent 3px),
+      radial-gradient(circle at 66% 16px, #8e7dff 0 2px, transparent 3px),
+      radial-gradient(circle at 86% 11px, #fff 0 2px, transparent 3px),
+      linear-gradient(to bottom,
+        var(--frosting) 0 38px, var(--sponge) 38px 90px,
+        var(--berry) 90px 102px, var(--sponge) 102px 138px, var(--cocoa) 138px);
+  }
+  #cake::before { /* cobertura ondulada */
+    content: '';
+    position: absolute; top: 37px; left: 0; right: 0; height: 26px;
+    background:
+      radial-gradient(ellipse 13px 22px at 20px 0, var(--frosting) 96%, transparent) 0 0 / 46px 26px repeat-x,
+      radial-gradient(ellipse 9px 12px at 12px 0, var(--frosting) 96%, transparent) 22px 0 / 58px 14px repeat-x;
+  }
+  #cake::after { /* luz e sombra */
+    content: '';
+    position: absolute; inset: 0; pointer-events: none;
+    background:
+      linear-gradient(90deg, rgba(0,0,0,.28), transparent 14%, transparent 80%, rgba(0,0,0,.32)),
+      linear-gradient(180deg, rgba(255,255,255,.25), transparent 25%);
+  }
+
+  /* Velas (mesma classe .candle do original) */
+  .candle {
+    position: absolute;
+    bottom: calc(100% - 18px + var(--y, 0px));
+    width: 7px; height: var(--h, 34px);
+    margin-left: -3.5px;
+    border-radius: 2px 2px 0 0;
+    background: repeating-linear-gradient(-45deg, var(--c, #fffacd) 0 5px, rgba(255,255,255,.85) 5px 10px);
+    box-shadow: inset -2px 0 rgba(0,0,0,.18);
+    animation: drop .5s cubic-bezier(.3, 1.4, .5, 1) both;
+  }
+  .candle:before { /* pavio */
+    content: '';
+    position: absolute; top: -4px; left: 50%;
+    width: 2px; height: 5px; margin-left: -1px;
+    background: #2b1a14;
+  }
+  .flame {
+    position: absolute; bottom: calc(100% + 3px); left: 50%;
+    width: 9px; height: 17px; margin-left: -4.5px;
+    border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%;
+    background: radial-gradient(ellipse at 50% 75%, #fff6c8 0 25%, var(--flame) 55%, #ff6a1a 100%);
+    box-shadow: 0 0 12px 4px rgba(255,170,60,.55), 0 0 30px 10px rgba(255,140,40,.25);
+    transform-origin: 50% 100%;
+    animation: flicker .18s infinite alternate ease-in-out;
+    animation-delay: var(--d, 0s);
+  }
+  .candle.out .flame {
+    animation: none; transform: scale(0); opacity: 0; box-shadow: none;
+    transition: transform .25s, opacity .25s;
+  }
+  .smoke {
+    position: absolute; bottom: 100%; left: 50%;
+    width: 6px; height: 6px; margin-left: -3px;
+    border-radius: 50%;
+    background: rgba(220,220,230,.6);
+    filter: blur(2px);
+    animation: smoke 1.6s ease-out forwards;
+  }
+  @keyframes drop { from { transform: translateY(-50px); opacity: 0; } to { transform: none; opacity: 1; } }
+  @keyframes flicker { from { transform: scale(1,1) rotate(-2deg); } to { transform: scale(.92,1.08) rotate(2deg); } }
+  @keyframes smoke { from { opacity: .7; } to { transform: translate(8px,-46px) scale(3.2); opacity: 0; } }
+
+  /* Status, medidor, botões, mensagem */
+  #status { min-height: 1.4em; margin: 22px 0 8px; font-size: .95rem; color: var(--muted); }
+  #status[data-state="warn"] { color: #ffb4a2; }
+  #meter {
+    width: min(220px, 60vw); height: 6px; margin: 0 auto 18px;
+    border-radius: 3px; background: rgba(255,255,255,.1); overflow: hidden;
+  }
+  #meter span { display: block; height: 100%; width: 0; background: var(--flame); transition: width .08s linear; }
+  .actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  button {
+    font: 500 .95rem 'DM Sans', sans-serif;
+    color: var(--ink); background: transparent;
+    padding: 10px 18px; border-radius: 999px;
+    border: 1px solid rgba(255,255,255,.28);
+    cursor: pointer;
+  }
+  button:hover { background: rgba(255,255,255,.08); }
+  button:focus-visible { outline: 2px solid var(--flame); outline-offset: 2px; }
+  #message {
+    margin: 22px auto 0;
+    font-family: 'Fraunces', Georgia, serif; font-style: italic; font-weight: 600;
+    font-size: clamp(1.6rem, 6vw, 2.4rem);
+    color: var(--frosting);
+  }
+  #message[hidden] { display: none; }
+  #confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 5; }
+
+
+  /* Carta */
+  #letter-overlay {
+    position: fixed; inset: 0; z-index: 10;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 18px; padding: 20px;
+    background: rgba(14,8,20,.88);
+    backdrop-filter: blur(6px);
+    opacity: 0; transition: opacity .5s;
+  }
+  #letter-overlay[hidden] { display: none; }
+  #letter-overlay.show { opacity: 1; }
+  .stage { display: grid; place-items: center; }
+  .stage > * { grid-area: 1 / 1; }
+  #envelope {
+    position: relative; isolation: isolate;
+    width: min(320px, 82vw); height: 210px;
+    cursor: pointer; perspective: 800px;
+    transition: transform .8s ease, opacity .8s ease;
+    animation: envIn .9s cubic-bezier(.2,1.2,.4,1) backwards;
+  }
+  #envelope:focus-visible { outline: 2px solid var(--flame); outline-offset: 6px; }
+  @keyframes envIn { from { transform: translateY(-120vh) rotate(-8deg); } to { transform: none; } }
+  #envelope.gone { opacity: 0; transform: translateY(60px) scale(.9); pointer-events: none; }
+  .env-back { position: absolute; inset: 0; background: #b8405c; border-radius: 6px; }
+  .env-card {
+    position: absolute; left: 12px; right: 12px; bottom: 10px; height: 170px; z-index: 1;
+    background: #fbf3e4; border-radius: 4px;
+    transition: transform .8s .5s ease;
+  }
+  #envelope.open .env-card { transform: translateY(-90px); }
+  .env-front {
+    position: absolute; inset: 0; z-index: 2; border-radius: 6px;
+    background: #d9667f;
+    clip-path: polygon(0 0, 50% 58%, 100% 0, 100% 100%, 0 100%);
+  }
+  .env-flap {
+    position: absolute; left: 0; right: 0; top: 0; height: 58%; z-index: 3;
+    background: #e8869c;
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+    transform-origin: top;
+    transition: transform .6s ease, z-index 0s .3s;
+  }
+  #envelope.open .env-flap { transform: rotateX(180deg); z-index: 0; }
+  .env-seal {
+    position: absolute; left: 50%; top: 52%; z-index: 4;
+    width: 36px; height: 36px; margin: -18px 0 0 -18px;
+    display: grid; place-items: center;
+    border-radius: 50%; background: #8e1f3b; color: #ffd1dc; font-size: 1.1rem;
+    box-shadow: 0 2px 6px rgba(0,0,0,.4);
+    transition: opacity .2s;
+  }
+  #envelope.open .env-seal { opacity: 0; }
+  #paper {
+    --lh: 32px;
+    width: min(520px, 92vw); max-height: 68vh; max-height: 68dvh; overflow-y: auto; overflow-x: hidden;
+    overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin; scrollbar-color: rgba(150,110,80,.5) transparent;
+    padding: 24px 26px;
+    background-color: #fbf3e4;
+    background-image: repeating-linear-gradient(transparent 0 calc(var(--lh) - 1px), rgba(150,110,80,.2) calc(var(--lh) - 1px) var(--lh));
+    background-attachment: local;
+    color: #4a3328;
+    border-radius: 4px;
+    box-shadow: 0 20px 50px rgba(0,0,0,.55);
+    text-align: left; overflow-wrap: anywhere;
+    font-family: 'Caveat', cursive; font-size: 1.55rem; line-height: var(--lh);
+    opacity: 0; pointer-events: none;
+    transform: translateY(40px) scale(.7) rotate(-2deg);
+    transition: opacity .7s ease, transform .9s cubic-bezier(.2,1.1,.4,1);
+  }
+  #paper.show { opacity: 1; pointer-events: auto; transform: rotate(-1deg); }
+  #paper p { margin: 0; white-space: pre-wrap; }
+  #paper .to { font-weight: 500; }
+  #paper .from { margin-top: var(--lh); text-align: right; }
+  #paper .to:empty, #paper .from:empty { display: none; }
+  .env-hint { margin: 0; color: var(--muted); font-size: .95rem; transition: opacity .3s; }
+
+  /* Pedido em segredo */
+  .wish { margin: 22px auto 0; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .wish label { color: var(--muted); font-size: .95rem; }
+  #wish-input {
+    width: min(360px, 86vw); padding: 10px 16px;
+    font: 400 1rem 'DM Sans', sans-serif; text-align: center;
+    color: var(--ink); background: rgba(255,255,255,.06);
+    border: 1px solid rgba(255,255,255,.2); border-radius: 999px;
+  }
+  #wish-input::placeholder { color: #8f7fa0; }
+  #wish-input:focus-visible { outline: 2px solid var(--flame); outline-offset: 2px; }
+  .wish-smoke {
+    position: fixed; z-index: 15; pointer-events: none;
+    transform: translate(-50%, -100%);
+    max-width: min(420px, 90vw); text-align: center;
+    font-family: 'Fraunces', Georgia, serif; font-style: italic; font-size: 1.5rem; line-height: 1.4;
+    color: #fff; text-shadow: 0 0 14px rgba(255,200,230,.8);
+  }
+  .wish-smoke .word { display: inline-block; white-space: nowrap; }
+  .wish-smoke .ch { display: inline-block; white-space: pre; animation: wishUp 4.6s ease-in forwards; }
+  @keyframes wishUp {
+    0% { opacity: 1; transform: none; filter: blur(0); }
+    22% { opacity: 1; filter: blur(.5px); }
+    100% { opacity: 0; transform: translate(var(--dx), -260px) scale(1.9) rotate(var(--r)); filter: blur(11px); }
+  }
+
+  /* Foto e finale */
+  #paper.away, #paper.show.away { opacity: 0; pointer-events: none; transform: translateY(-40px) scale(.92); }
+  #memory { margin: 0; text-align: center; opacity: 0; pointer-events: none; transform: scale(.92); transition: opacity 1.4s ease, transform 1.8s ease; }
+  #memory.show { opacity: 1; transform: none; }
+  #memory img {
+    display: block; margin: 0 auto;
+    height: min(60vh, 520px); max-width: 92vw; object-fit: contain;
+    filter: drop-shadow(0 0 32px rgba(246,193,204,.3));
+  }
+  #memory figcaption {
+    margin-top: 4px; padding: 0 12px;
+    font-family: 'Fraunces', Georgia, serif; font-style: italic; font-size: 1.3rem; color: var(--frosting);
+  }
+  #photo-btn { border-color: var(--frosting); color: var(--frosting); }
+  #fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 20; }
+
+  @media (max-width: 520px) {
+    #paper { --lh: 28px; font-size: 1.35rem; padding: 20px 18px; }
+    #memory figcaption { font-size: 1.15rem; }
+  }
+  @media (max-height: 560px) {
+    #paper { max-height: 58dvh; }
+    #memory img { height: 48vh; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .flame { animation: none; }
+    .candle { animation: none; }
+  }
+</style>
+</head>
+<body>
+  <header>
+    <h1>Bolinho da Aline</h1>
+    <h2>Clique no bolo para adicionar a vela que falta e sopre no microfone para apagar.</h2>
+  </header>
+  <div id="age-input-container">
+    <label for="age-input">Velas</label>
+    <input type="number" id="age-input" placeholder="Idade" readonly>
+  </div>
+  <div id="clickable-area">
+    <div id="cake-container">
+      <div id="cake"></div>
+    </div>
+  </div>
+  <div class="wish">
+    <label for="wish-input">Faça um pedido em segredo😉</label>
+    <input type="text" id="wish-input" maxlength="70" placeholder="Escreva aqui e depois sopre as velas no microfone" autocomplete="off">
+  </div>
+  <p id="status" role="status">Aguardando o microfone…</p>
+  <div id="meter" aria-hidden="true"><span></span></div>
+  <div class="actions">
+    <button type="button" id="blow-btn">Soprar sem microfone</button>
+    <button type="button" id="letter-btn" hidden>Ler a carta</button>
+    <button type="button" id="restart-btn">Recomeçar</button>
+  </div>
+  <div id="message" role="alert" hidden></div>
+  <div id="letter-overlay" hidden>
+    <div class="stage">
+      <div id="envelope" role="button" tabindex="0" aria-label="Abrir a carta">
+        <div class="env-back"></div>
+        <div class="env-card"></div>
+        <div class="env-front"></div>
+        <div class="env-flap"></div>
+        <div class="env-seal">♥</div>
+      </div>
+      <article id="paper" aria-live="polite">
+        <p class="to" id="letter-to"></p>
+        <p id="letter-text"></p>
+        <p class="from" id="letter-from"></p>
+      </article>
+      <figure id="memory">
+        <img id="memory-img" alt="Nós dois">
+        <figcaption id="memory-caption"></figcaption>
+      </figure>
+    </div>
+    <p class="env-hint" id="env-hint">Toque no envelope para abrir</p>
+    <button type="button" id="photo-btn" hidden>Ver nossa foto ♥</button>
+    <button type="button" id="letter-close">Fechar</button>
+  </div>
+  <canvas id="fx" aria-hidden="true"></canvas>
+  <canvas id="confetti" aria-hidden="true"></canvas>
+  <script src="birthday_cake.js"></script>
+</body>
+</html>
